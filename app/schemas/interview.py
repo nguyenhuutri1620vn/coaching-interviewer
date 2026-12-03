@@ -7,15 +7,17 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.schemas.llm import GradeResult
 
 Role = Literal["backend", "ai_engineer", "data_engineer", "frontend"]
-Level = Literal["intern", "junior", "mid"]
-Topic = Literal["python", "sql", "system_design", "llm", "behavioral"]
+Level = Literal["intern", "junior", "mid", "senior"]
+Topic = Literal[
+    "golang", "microservices", "docker", "aws", "database", "system_design", "behavioral"
+]
 
 
 class SessionCreate(BaseModel):
     role: Role
     level: Level
     topics: list[Topic] = Field(min_length=1)
-    num_questions: int = Field(default=5, ge=1, le=10)
+    num_questions: int = Field(default=5, ge=1, le=15)
 
 
 class QuestionOut(BaseModel):

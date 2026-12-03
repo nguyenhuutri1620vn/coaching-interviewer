@@ -4,25 +4,49 @@ Quy tắc: service không biết gì về HTTP (không import FastAPI), chỉ nh
 và LLMClient, trả về dữ liệu. Nhờ vậy test service rất dễ.
 """
 
+import logging
+
 from app.db.models import InterviewSession
-from app.llm.base import LLMClient
+from app.llm import prompts
+from app.llm.base import LLMClient, LLMError
 from app.schemas.interview import SessionCreate, SessionReport
-from app.schemas.llm import GeneratedQuestion, GradeResult
+from app.schemas.llm import GeneratedQuestion, GradeResult, QuestionSet
+
+logger = logging.getLogger(__name__)
 
 
 async def generate_questions(llm: LLMClient, config: SessionCreate) -> list[GeneratedQuestion]:
     """Sinh danh sách câu hỏi cho buổi phỏng vấn.
 
-    TODO(Bước 3):
-    1. Tạo prompt bằng `prompts.build_question_prompt(...)`.
-    2. Gọi `await llm.generate_structured(system=INTERVIEWER_SYSTEM, user=..., schema=QuestionSet)`.
-    3. Kiểm tra kết quả: đủ `config.num_questions` câu? topic nằm trong `config.topics`?
-       Nếu thiếu thì cắt/bỏ câu lỗi, hoặc raise LLMError.
-    4. Trả về list câu hỏi.
-
     Nâng cao (sau MVP): sinh từng topic song song bằng asyncio.gather + Semaphore.
     """
-    raise NotImplementedError("Bước 3: sinh câu hỏi")
+    # Bỏ topic trùng nhưng giữ thứ tự (dict giữ thứ tự chèn).
+    topics: list[str] = list(dict.fromkeys(config.topics))
+    user_prompt = prompts.build_question_prompt(
+        role=config.role, level=config.level, topics=topics, num_questions=config.num_questions
+    )
+    result = await llm.generate_structured(
+        system=prompts.INTERVIEWER_SYSTEM, user=user_prompt, schema=QuestionSet
+    )
+
+    # Không tin output LLM 100%: structured output đảm bảo ĐÚNG KIỂU,
+    # nhưng không đảm bảo ĐÚNG NGHĨA (topic lạ, câu trùng, thừa câu...).
+    seen: set[str] = set()
+    questions: list[GeneratedQuestion] = []
+    for q in result.questions:
+        key = q.text.strip().lower()
+        if q.topic not in topics or not key or key in seen:
+            logger.warning("bỏ câu hỏi không hợp lệ: topic=%s text=%r", q.topic, q.text)
+            continue
+        seen.add(key)
+        questions.append(q)
+
+    if not questions:
+        raise LLMError("LLM không sinh được câu hỏi hợp lệ nào")
+    if len(questions) < config.num_questions:
+        # Thiếu vài câu vẫn cho làm bài, chỉ ghi log để theo dõi chất lượng prompt.
+        logger.warning("chỉ có %d/%d câu hợp lệ", len(questions), config.num_questions)
+    return questions[: config.num_questions]
 
 
 async def grade_answer(llm: LLMClient, *, question: str, answer: str, level: str) -> GradeResult:

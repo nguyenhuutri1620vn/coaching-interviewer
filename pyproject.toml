@@ -17,6 +17,7 @@ dependencies = [
     "pwdlib[argon2]>=0.2",
     "python-multipart>=0.0.9",
     "anthropic>=2.16",
+    "google-genai>=3.7.0",
 ]
 
 [dependency-groups]

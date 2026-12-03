@@ -15,13 +15,13 @@ class FakeLLM:
             QuestionSet: QuestionSet(
                 questions=[
                     GeneratedQuestion(
-                        text="Sự khác nhau giữa list và tuple trong Python là gì?",
-                        topic="python",
+                        text="Sự khác nhau giữa slice và array trong Go là gì?",
+                        topic="golang",
                         difficulty=1,
                     ),
                     GeneratedQuestion(
                         text="Khi nào nên đánh index cho một cột trong PostgreSQL?",
-                        topic="sql",
+                        topic="database",
                         difficulty=2,
                     ),
                 ]
@@ -29,9 +29,9 @@ class FakeLLM:
             GradeResult: GradeResult(
                 score=3,
                 strengths=["Nêu đúng ý chính"],
-                missing_points=["Chưa nói về tính bất biến (immutability)"],
-                model_answer="list thay đổi được, tuple thì bất biến và hash được...",
-                follow_up_topic="python",
+                missing_points=["Chưa nói slice trỏ tới underlying array"],
+                model_answer="array có độ dài cố định; slice là view (ptr, len, cap) lên array...",
+                follow_up_topic="golang",
             ),
         }
         # Lưu lại các lần gọi để test kiểm tra prompt đã gửi đi.
