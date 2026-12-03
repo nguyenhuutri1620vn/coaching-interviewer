@@ -1,0 +1,4 @@
+{"question": "Sự khác nhau giữa list và tuple trong Python là gì?", "level": "junior", "answer": "list thay đổi được (mutable), tuple thì bất biến (immutable) nên hash được và dùng làm key của dict. tuple thường nhẹ hơn một chút.", "expected_score": 5}
+{"question": "Sự khác nhau giữa list và tuple trong Python là gì?", "level": "junior", "answer": "list dùng ngoặc vuông, tuple dùng ngoặc tròn.", "expected_score": 2}
+{"question": "Khi nào nên đánh index cho một cột trong PostgreSQL?", "level": "junior", "answer": "Khi cột hay xuất hiện trong WHERE, JOIN hoặc ORDER BY và bảng đủ lớn. Đổi lại index làm INSERT/UPDATE chậm hơn và tốn dung lượng.", "expected_score": 5}
+{"question": "Khi nào nên đánh index cho một cột trong PostgreSQL?", "level": "junior", "answer": "Lúc nào cũng nên đánh index cho nhanh.", "expected_score": 1}
